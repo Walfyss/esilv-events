@@ -1,0 +1,35 @@
+services:
+  backend:
+    image: node:alpine
+    volumes:
+      - ./backend:/app
+    working_dir: /app
+    command: ["sh", "-c", "npm install && npm run dev"]
+    ports:
+      - 3000:3000
+    environment:
+      DATABASE_URL: postgres://user:password@database:5432/events
+      JWT_SECRET: change-me-esilv-events-secret
+    depends_on:
+      - database
+
+  frontend:
+    image: node:alpine
+    volumes:
+      - ./frontend:/app
+    working_dir: /app
+    command: ["sh", "-c", "npm install && npm run dev"]
+    ports:
+      - 5173:5173
+
+  database:
+    image: postgres:17-alpine
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: events
+
+volumes:
+  db-data: {}
