@@ -3,6 +3,7 @@ import Registration from "../models/registration.js";
 import Event from "../models/event.js";
 import Category from "../models/category.js";
 import Place from "../models/place.js";
+import User from "../models/user.js";
 import checkAuth from "../middlewares/check-auth.js";
 
 const router = new Router();
@@ -14,8 +15,12 @@ router.get('', checkAuth, async (req, res) => {
 
     const registrations = await Registration.findAll({
         where: filters,
-        // on renvoie l'événement avec sa catégorie et son lieu pour la page "Mes inscriptions"
-        include: { model: Event, include: [Category, Place] }
+        include: [
+            // on renvoie l'événement avec sa catégorie et son lieu pour la page "Mes inscriptions"
+            { model: Event, include: [Category, Place] },
+            // et le participant pour l'admin (seulement ces champs, jamais le password)
+            { model: User, attributes: ["id", "email", "firstname", "lastname"] }
+        ]
     });
 
     res.json(registrations);

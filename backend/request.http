@@ -1,4 +1,44 @@
-POST http://localhost:3000/api/users
+# Avant de lancer ces requêtes, remettre la base à zéro :
+#   docker compose exec backend node seed.js
+# Comptes du seed : admin@esilv.fr / admin123 (id 1) et user@events.test / User123! (id 2)
+# Les tokens sont récupérés automatiquement grâce aux "@name" des requêtes de login.
+
+@api = http://localhost:3000/api
+
+### ======================== SECURITY ========================
+
+# @name loginUser
+POST {{api}}/security/login
+Content-Type: application/json
+
+{
+    "email": "user@events.test",
+    "password": "User123!"
+}
+
+###
+# @name loginAdmin
+POST {{api}}/security/login
+Content-Type: application/json
+
+{
+    "email": "admin@esilv.fr",
+    "password": "admin123"
+}
+
+### mauvais mot de passe => 401
+POST {{api}}/security/login
+Content-Type: application/json
+
+{
+    "email": "admin@esilv.fr",
+    "password": "mauvais"
+}
+
+### ======================== USERS ========================
+
+### inscription => 201
+POST {{api}}/users
 Content-Type: application/json
 
 {
@@ -9,7 +49,18 @@ Content-Type: application/json
 }
 
 ###
-POST http://localhost:3000/api/users
+# @name loginTest
+POST {{api}}/security/login
+Content-Type: application/json
+
+{
+    "email": "test@test.com",
+    "password": "bonjour"
+}
+
+### inscription avec role ADMIN => 201 mais le role reste USER
+# @name hacker
+POST {{api}}/users
 Content-Type: application/json
 
 {
@@ -18,89 +69,263 @@ Content-Type: application/json
     "role": "ADMIN"
 }
 
-###
-POST http://localhost:3000/api/security/login
+### mot de passe trop court => 422
+POST {{api}}/users
 Content-Type: application/json
 
 {
-    "email": "test@test.com",
-    "password": "bonjour"
+    "email": "court@test.com",
+    "password": "abc"
 }
 
-###
-POST http://localhost:3000/api/security/login
+### lire son propre profil => 200 (sans password)
+GET {{api}}/users/2
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### lire le profil de quelqu'un d'autre => 403
+GET {{api}}/users/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### liste des users par un user => 403
+GET {{api}}/users
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### liste des users par l'admin => 200
+GET {{api}}/users?page=1&itemsPerPage=10&sort=-createdAt
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### modifier son prénom => 200
+PATCH {{api}}/users/2
+Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
 {
-    "email": "admin@esilv.fr",
-    "password": "admin123"
+    "firstname": "Bobby"
 }
 
-###
-GET http://localhost:3000/api/users
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
-
-###
-GET http://localhost:3000/api/users?page=1&sort=-createdAt
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTYzODk2MzYsImV4cCI6MTc5NjQ3NjAzNiwic3ViIjoiMSJ9.pNJlIh6MCFwQJs0Nhzm7G_4m-WNgA-nLmAhlu6gAQ_Q
-
-###
-GET http://localhost:3000/api/users/8
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
-
-###
-GET http://localhost:3000/api/users/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
-
-###
-PATCH http://localhost:3000/api/users/8
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
+### se mettre ADMIN => 403
+PATCH {{api}}/users/2
+Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
 {
     "role": "ADMIN"
 }
 
-###
-DELETE http://localhost:3000/api/users/9
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTYzODk2MzYsImV4cCI6MTc5NjQ3NjAzNiwic3ViIjoiMSJ9.pNJlIh6MCFwQJs0Nhzm7G_4m-WNgA-nLmAhlu6gAQ_Q
+### sans token => 401
+GET {{api}}/users/2
 
-### Inscriptions (users du seed + test@test.com cree plus haut)
-# @name loginUser
-POST http://localhost:3000/api/security/login
+### token invalide => 401
+GET {{api}}/users/2
+Authorization: Bearer faux-token
+
+### supprimer un user par un user => 403
+DELETE {{api}}/users/{{hacker.response.body.id}}
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### supprimer un user par l'admin => 204
+DELETE {{api}}/users/{{hacker.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### ======================== CATEGORIES ========================
+
+### liste => 200
+GET {{api}}/categories
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### créer par un user => 403
+POST {{api}}/categories
+Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
 {
-    "email": "user@events.test",
-    "password": "User123!"
+    "name": "Theatre"
 }
 
-###
-# @name loginAdmin
-POST http://localhost:3000/api/security/login
+### créer par l'admin => 201
+# @name newCategory
+POST {{api}}/categories
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
-    "email": "admin@esilv.fr",
-    "password": "admin123"
+    "name": "Theatre"
 }
 
-###
-# @name loginTest
-POST http://localhost:3000/api/security/login
+### nom déjà pris => 422
+POST {{api}}/categories
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
-    "email": "test@test.com",
-    "password": "bonjour"
+    "name": "Theatre"
 }
 
-### mes inscriptions
-GET http://localhost:3000/api/registrations
+### modifier par l'admin => 200
+PATCH {{api}}/categories/{{newCategory.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "name": "Théâtre"
+}
+
+### ======================== PLACES ========================
+
+### liste => 200
+GET {{api}}/places
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### créer par un user => 403
+POST {{api}}/places
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+    "name": "Salle des fêtes",
+    "address": "1 rue de la Mairie",
+    "city": "Puteaux"
+}
+
+### créer par l'admin => 201
+# @name newPlace
+POST {{api}}/places
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "name": "Salle des fêtes",
+    "address": "1 rue de la Mairie",
+    "city": "Puteaux"
+}
+
+### champ manquant (city) => 422
+POST {{api}}/places
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "name": "Sans ville",
+    "address": "2 rue X"
+}
+
+### modifier par l'admin => 200
+PATCH {{api}}/places/{{newPlace.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "city": "Courbevoie"
+}
+
+### ======================== EVENTS ========================
+
+### liste => 200 (avec catégorie et lieu)
+GET {{api}}/events
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### filtre par catégorie, tri par date décroissante, pagination
+GET {{api}}/events?categoryId=1&sort=-startAt&page=1&itemsPerPage=5
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### un événement => 200
+GET {{api}}/events/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### événement qui n'existe pas => 404
+GET {{api}}/events/999
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### sans token => 401
+GET {{api}}/events
+
+### créer par un user => 403
+POST {{api}}/events
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+    "title": "Hamlet",
+    "startAt": "2027-05-01T19:00:00Z",
+    "capacity": 30
+}
+
+### créer par l'admin => 201
+# @name newEvent
+POST {{api}}/events
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "title": "Hamlet",
+    "description": "Pièce de Shakespeare",
+    "startAt": "2027-05-01T19:00:00Z",
+    "capacity": 30,
+    "categoryId": {{newCategory.response.body.id}},
+    "placeId": {{newPlace.response.body.id}}
+}
+
+### capacité à 0 => 422
+POST {{api}}/events
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "title": "Vide",
+    "startAt": "2027-05-01T19:00:00Z",
+    "capacity": 0
+}
+
+### catégorie qui n'existe pas => 422
+POST {{api}}/events
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "title": "Mauvaise catégorie",
+    "startAt": "2027-05-01T19:00:00Z",
+    "capacity": 10,
+    "categoryId": 999
+}
+
+### modifier par un user => 403
+PATCH {{api}}/events/1
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+    "capacity": 1
+}
+
+### modifier par l'admin => 200
+PATCH {{api}}/events/{{newEvent.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "capacity": 40
+}
+
+### supprimer par un user => 403
+DELETE {{api}}/events/1
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### supprimer par l'admin => 204
+DELETE {{api}}/events/{{newEvent.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### supprimer une 2e fois => 404
+DELETE {{api}}/events/{{newEvent.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### ======================== REGISTRATIONS ========================
+
+### mes inscriptions => 200 (seulement les miennes)
+GET {{api}}/registrations
 Authorization: Bearer {{loginUser.response.body.token}}
 
 ### s'inscrire => 201
-POST http://localhost:3000/api/registrations
+POST {{api}}/registrations
 Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
@@ -108,8 +333,8 @@ Content-Type: application/json
     "eventId": 2
 }
 
-### deja inscrit => 409
-POST http://localhost:3000/api/registrations
+### déjà inscrit => 409
+POST {{api}}/registrations
 Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
@@ -119,7 +344,7 @@ Content-Type: application/json
 
 ### l'admin s'inscrit => 201, l'event 2 est plein (capacity 2)
 # @name adminRegistration
-POST http://localhost:3000/api/registrations
+POST {{api}}/registrations
 Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
@@ -128,7 +353,7 @@ Content-Type: application/json
 }
 
 ### event plein => 409
-POST http://localhost:3000/api/registrations
+POST {{api}}/registrations
 Authorization: Bearer {{loginTest.response.body.token}}
 Content-Type: application/json
 
@@ -137,7 +362,7 @@ Content-Type: application/json
 }
 
 ### event qui n'existe pas => 404
-POST http://localhost:3000/api/registrations
+POST {{api}}/registrations
 Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
@@ -145,13 +370,21 @@ Content-Type: application/json
     "eventId": 999
 }
 
+### test@test.com n'est inscrit à rien => 200 avec []
+GET {{api}}/registrations
+Authorization: Bearer {{loginTest.response.body.token}}
+
+### l'admin voit toutes les inscriptions, avec le participant => 200
+GET {{api}}/registrations
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
 ### supprimer l'inscription de l'admin avec le user => 403
-DELETE http://localhost:3000/api/registrations/{{adminRegistration.response.body.id}}
+DELETE {{api}}/registrations/{{adminRegistration.response.body.id}}
 Authorization: Bearer {{loginUser.response.body.token}}
 
-### se desinscrire (inscription du seed) => 204
-DELETE http://localhost:3000/api/registrations/1
+### se désinscrire (inscription du seed) => 204
+DELETE {{api}}/registrations/1
 Authorization: Bearer {{loginUser.response.body.token}}
 
 ### sans token => 401
-GET http://localhost:3000/api/registrations
+GET {{api}}/registrations
