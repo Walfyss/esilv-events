@@ -19,6 +19,8 @@ export default function Table({ columns, items, onAdd, onEdit, onDelete }) {
 
         function handleChange(event) {
             let value = event.currentTarget.value;
+            // un champ vide est envoyé à null : l'API répond 422 si le champ est obligatoire (au lieu de 500)
+            if (value === "") value = null;
             // l'input donne l'heure locale, on l'envoie en ISO pour ne pas avoir de décalage horaire
             if (column.type === "datetime-local" && value) value = new Date(value).toISOString();
             setItem({
