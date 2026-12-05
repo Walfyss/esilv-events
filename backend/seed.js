@@ -11,10 +11,10 @@ async function seed() {
 
     // User.create (et pas bulkCreate) pour que le hook hashe les mots de passe
     await User.create({
-        email: "admin@events.test",
-        password: "Admin123!",
-        lastname: "Admin",
-        firstname: "Alice",
+        email: "admin@esilv.fr",
+        password: "admin123",
+        lastname: "ESILV",
+        firstname: "Admin",
         role: "ADMIN"
     });
     const user = await User.create({
