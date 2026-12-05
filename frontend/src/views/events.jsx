@@ -14,15 +14,27 @@ export default function Events({ user }) {
     const [events, setEvents] = useState();
     const [registrations, setRegistrations] = useState([]);
     const [error, setError] = useState(null);
+    const [categories, setCategories] = useState([]);
+    const [categoryId, setCategoryId] = useState("");
 
     useEffect(() => {
-        fetch(API_URL + "events?sort=startAt", { headers: getHeaders() })
-            .then(response => response.ok ? response.json() : [])
-            .then(data => setEvents(data));
         fetch(API_URL + "registrations", { headers: getHeaders() })
             .then(response => response.ok ? response.json() : [])
             .then(data => setRegistrations(data));
+        fetch(API_URL + "categories", { headers: getHeaders() })
+            .then(response => response.ok ? response.json() : [])
+            .then(data => setCategories(data));
     }, []);
+
+    // on recharge les événements quand on change de catégorie
+    useEffect(() => {
+        let url = API_URL + "events?sort=startAt";
+        if (categoryId) url += "&categoryId=" + categoryId;
+
+        fetch(url, { headers: getHeaders() })
+            .then(response => response.ok ? response.json() : [])
+            .then(data => setEvents(data));
+    }, [categoryId]);
 
     // l'inscription du user connecté à cet événement (undefined si pas inscrit)
     function findRegistration(eventId) {
@@ -83,6 +95,12 @@ export default function Events({ user }) {
 
     return <>
         <h2>Événements</h2>
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <option value="">Toutes les catégories</option>
+            {categories.map(category => (
+                <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+        </select>
         {error && <p style={{ color: "red" }}>{error}</p>}
         <Table columns={columns} items={events} />
     </>
