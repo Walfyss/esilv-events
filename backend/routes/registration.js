@@ -1,59 +1,58 @@
 import { Router } from "express";
 import Registration from "../models/registration.js";
 import Event from "../models/event.js";
-import User from "../models/user.js";
+import Category from "../models/category.js";
+import Place from "../models/place.js";
 import checkAuth from "../middlewares/check-auth.js";
 
 const router = new Router();
 
-// CGET => collection get => listing
+// CGET => collection GET => mes inscriptions (un admin les voit toutes)
 router.get('', checkAuth, async (req, res) => {
-    const where = {};
-    // un user ne voit que ses inscriptions, l'admin voit tout
-    if (req.user.role !== "ADMIN") where.userId = req.user.id;
-    if (req.query.eventId) where.eventId = req.query.eventId;
+    const filters = {};
+    if (req.user.role !== "ADMIN") filters.userId = req.user.id;
 
     const registrations = await Registration.findAll({
-        where,
-        include: [
-            Event,
-            { model: User, attributes: ["id", "email", "firstname", "lastname"] }
-        ]
+        where: filters,
+        // on renvoie l'événement avec sa catégorie et son lieu pour la page "Mes inscriptions"
+        include: { model: Event, include: [Category, Place] }
     });
 
     res.json(registrations);
 });
 
-// POST => collection create
+// POST => collection => s'inscrire à un événement
 router.post('', checkAuth, async (req, res) => {
-    const event = await Event.findByPk(req.body.eventId);
+    const { eventId } = req.body;
+    if (!eventId) return res.sendStatus(400);
+
+    const event = await Event.findByPk(eventId);
     if (!event) return res.sendStatus(404);
 
-    const alreadyRegistered = await Registration.findOne({
-        where: { userId: req.user.id, eventId: event.id }
-    });
-    if (alreadyRegistered) return res.status(409).json({ message: "Déjà inscrit à cet événement" });
+    // plus de place => 409
+    const nbRegistrations = await Registration.count({ where: { eventId } });
+    if (nbRegistrations >= event.capacity) return res.sendStatus(409);
 
-    const nbRegistrations = await Registration.count({
-        where: { eventId: event.id }
-    });
-    if (nbRegistrations >= event.capacity) return res.status(409).json({ message: "Plus de places disponibles" });
-
-    // le userId vient du token, pas du body
-    const registration = await Registration.create({
-        userId: req.user.id,
-        eventId: event.id
-    });
-
-    res.status(201).json(registration);
+    try {
+        // userId vient du token, jamais du body (sinon on peut inscrire quelqu'un d'autre)
+        const registration = await Registration.create({ userId: req.user.id, eventId });
+        res.status(201).json(registration);
+    } catch (error) {
+        // déjà inscrit (index unique userId + eventId) => 409
+        if (error.name === "SequelizeUniqueConstraintError") {
+            res.sendStatus(409);
+        } else {
+            console.error(error.message);
+            res.sendStatus(500);
+        }
+    }
 });
 
-// DELETE => delete item
+// DELETE => item => se désinscrire (seulement ses propres inscriptions, ou admin)
 router.delete('/:id', checkAuth, async (req, res) => {
     const registration = await Registration.findByPk(req.params.id);
     if (!registration) return res.sendStatus(404);
 
-    // on ne peut supprimer que ses inscriptions, sauf l'admin
     if (registration.userId !== req.user.id && req.user.role !== "ADMIN") return res.sendStatus(403);
 
     await registration.destroy();

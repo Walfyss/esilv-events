@@ -37,6 +37,36 @@ Content-Type: application/json
 }
 
 ###
+GET http://localhost:3000/api/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
+
+###
+GET http://localhost:3000/api/users?page=1&sort=-createdAt
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTYzODk2MzYsImV4cCI6MTc5NjQ3NjAzNiwic3ViIjoiMSJ9.pNJlIh6MCFwQJs0Nhzm7G_4m-WNgA-nLmAhlu6gAQ_Q
+
+###
+GET http://localhost:3000/api/users/8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
+
+###
+GET http://localhost:3000/api/users/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
+
+###
+PATCH http://localhost:3000/api/users/8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2Mzg5NTY2LCJleHAiOjE3OTY0NzU5NjYsInN1YiI6IjgifQ.rAP8h8kFyCGu1XYXpJawQ62y5V-vvg7-x6X5N9cQkG8
+Content-Type: application/json
+
+{
+    "role": "ADMIN"
+}
+
+###
+DELETE http://localhost:3000/api/users/9
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTYzODk2MzYsImV4cCI6MTc5NjQ3NjAzNiwic3ViIjoiMSJ9.pNJlIh6MCFwQJs0Nhzm7G_4m-WNgA-nLmAhlu6gAQ_Q
+
+### Inscriptions (users du seed + test@test.com cree plus haut)
+# @name loginUser
 POST http://localhost:3000/api/security/login
 Content-Type: application/json
 
@@ -46,77 +76,82 @@ Content-Type: application/json
 }
 
 ###
-GET http://localhost:3000/api/users
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
-
-###
-GET http://localhost:3000/api/users?page=1&sort=-createdAt
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMSJ9.Arh63bXDSXl-W3XFu0B_AlHTIWVoxgpNDDypRUThSAE
-
-###
-GET http://localhost:3000/api/users/3
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
-
-###
-GET http://localhost:3000/api/users/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
-
-###
-PATCH http://localhost:3000/api/users/3
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
+# @name loginAdmin
+POST http://localhost:3000/api/security/login
 Content-Type: application/json
 
 {
-    "role": "ADMIN"
+    "email": "admin@esilv.fr",
+    "password": "admin123"
 }
 
 ###
-DELETE http://localhost:3000/api/users/4
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMSJ9.Arh63bXDSXl-W3XFu0B_AlHTIWVoxgpNDDypRUThSAE
+# @name loginTest
+POST http://localhost:3000/api/security/login
+Content-Type: application/json
 
-###
+{
+    "email": "test@test.com",
+    "password": "bonjour"
+}
+
+### mes inscriptions
 GET http://localhost:3000/api/registrations
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
+Authorization: Bearer {{loginUser.response.body.token}}
 
-###
+### s'inscrire => 201
 POST http://localhost:3000/api/registrations
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
+Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
 {
     "eventId": 2
 }
 
-###
+### deja inscrit => 409
 POST http://localhost:3000/api/registrations
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMSJ9.Arh63bXDSXl-W3XFu0B_AlHTIWVoxgpNDDypRUThSAE
+Authorization: Bearer {{loginUser.response.body.token}}
 Content-Type: application/json
 
 {
     "eventId": 2
 }
 
-###
+### l'admin s'inscrit => 201, l'event 2 est plein (capacity 2)
+# @name adminRegistration
 POST http://localhost:3000/api/registrations
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJCb2IiLCJsYXN0bmFtZSI6IlVzZXIiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMiJ9.IixDJe1_dBufPo8c37NmXkTA9hVNca4KkjtfBtuUAxw
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
     "eventId": 2
 }
 
-###
-GET http://localhost:3000/api/registrations
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMSJ9.Arh63bXDSXl-W3XFu0B_AlHTIWVoxgpNDDypRUThSAE
+### event plein => 409
+POST http://localhost:3000/api/registrations
+Authorization: Bearer {{loginTest.response.body.token}}
+Content-Type: application/json
 
-###
-GET http://localhost:3000/api/registrations?eventId=2
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJBZG1pbiIsImxhc3RuYW1lIjoiRVNJTFYiLCJpYXQiOjE3OTY0NjY4NTcsImV4cCI6MTc5NjU1MzI1Nywic3ViIjoiMSJ9.Arh63bXDSXl-W3XFu0B_AlHTIWVoxgpNDDypRUThSAE
+{
+    "eventId": 2
+}
 
-###
+### event qui n'existe pas => 404
+POST http://localhost:3000/api/registrations
+Authorization: Bearer {{loginUser.response.body.token}}
+Content-Type: application/json
+
+{
+    "eventId": 999
+}
+
+### supprimer l'inscription de l'admin avec le user => 403
+DELETE http://localhost:3000/api/registrations/{{adminRegistration.response.body.id}}
+Authorization: Bearer {{loginUser.response.body.token}}
+
+### se desinscrire (inscription du seed) => 204
 DELETE http://localhost:3000/api/registrations/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
+Authorization: Bearer {{loginUser.response.body.token}}
 
-###
-DELETE http://localhost:3000/api/registrations/2
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdG5hbWUiOiJKZWFuIiwibGFzdG5hbWUiOiJUZXN0IiwiaWF0IjoxNzk2NDY2ODU3LCJleHAiOjE3OTY1NTMyNTcsInN1YiI6IjMifQ.PRVKgjBW5EskhGHhwDz5u81EEeHMcKBE9LchZ5FL758
+### sans token => 401
+GET http://localhost:3000/api/registrations
