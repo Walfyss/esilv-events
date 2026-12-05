@@ -2,18 +2,23 @@ import { useEffect, useState } from "react";
 import Login from "./views/login";
 import Register from "./views/register";
 import Admin from "./views/admin";
+import Events from "./views/events";
+import MyRegistrations from "./views/my-registrations";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [user, setUser] = useState();
   // Pas de React Router : ce state choisit le formulaire affiché quand on n'est pas connecté
   const [view, setView] = useState("login");
+  // page affichée quand on est connecté
+  const [page, setPage] = useState("events");
 
   // A chaque changement de token, on charge l'utilisateur connecté (ou on le déconnecte)
   useEffect(() => {
     if (!token) {
       localStorage.removeItem("token");
       setUser(null);
+      setPage("events");
       return;
     }
 
@@ -56,7 +61,14 @@ function App() {
       Connecté : {user.firstname} {user.lastname} ({user.role})
       <button onClick={() => setToken(null)}>Se déconnecter</button>
     </p>
-    {user.role === "ADMIN" && <Admin />}
+    <nav>
+      <button onClick={() => setPage("events")} disabled={page === "events"}>Événements</button>
+      <button onClick={() => setPage("registrations")} disabled={page === "registrations"}>Mes inscriptions</button>
+      {user.role === "ADMIN" && <button onClick={() => setPage("admin")} disabled={page === "admin"}>Administration</button>}
+    </nav>
+    {page === "events" && <Events user={user} />}
+    {page === "registrations" && <MyRegistrations user={user} />}
+    {page === "admin" && user.role === "ADMIN" && <Admin />}
   </>
 }
 
