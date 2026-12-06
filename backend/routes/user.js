@@ -13,12 +13,12 @@ function checkSelfOrAdmin(req, res, next) {
 
 // CGET => collection get => listing
 router.get('', checkAuth, checkAdmin, async (req, res) => {
-    const { page, itemsPerPage = 10, sort, ...filters } = req.query;
+    const { page, itemsPerPage, sort, ...filters } = req.query;
     const otherParams = {};
 
     if (page) {
-        otherParams.offset = (page - 1) * itemsPerPage;
-        otherParams.limit = itemsPerPage;
+        otherParams.limit = Number(itemsPerPage) || 10;
+        otherParams.offset = (Number(page) - 1) * otherParams.limit;
     }
 
     if (sort) {
