@@ -13,7 +13,8 @@ function errorMessage(status) {
 }
 
 // Page admin générique : liste, ajout, modification, suppression d'une ressource (events, categories, places)
-export default function AdminResource({ resource, columns }) {
+// canAdd / canEdit à false => pas de ligne d'ajout / pas de bouton Modifier
+export default function AdminResource({ resource, columns, canAdd = true, canEdit = true }) {
     const [items, setItems] = useState();
     const [error, setError] = useState(null);
 
@@ -91,8 +92,8 @@ export default function AdminResource({ resource, columns }) {
         <Table
             columns={columns}
             items={items}
-            onAdd={handleAdd}
-            onEdit={handleEdit}
+            onAdd={canAdd ? handleAdd : undefined}
+            onEdit={canEdit ? handleEdit : undefined}
             onDelete={handleDelete}
         />
     </>

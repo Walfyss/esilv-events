@@ -13,6 +13,26 @@ const placeColumns = [
     { name: "city", label: "Ville" }
 ];
 
+const userColumns = [
+    { name: "id", label: "ID", readOnly: true },
+    { name: "email", label: "Email" },
+    { name: "firstname", label: "Prénom" },
+    { name: "lastname", label: "Nom" },
+    {
+        name: "role",
+        label: "Rôle",
+        options: [{ value: "USER", label: "USER" }, { value: "ADMIN", label: "ADMIN" }]
+    }
+];
+
+const registrationColumns = [
+    { name: "id", label: "ID", readOnly: true },
+    { name: "participant", label: "Participant", readOnly: true, display: (registration) => (registration.User.firstname ?? "") + " " + (registration.User.lastname ?? "") },
+    { name: "email", label: "Email", readOnly: true, display: (registration) => registration.User.email },
+    { name: "event", label: "Événement", readOnly: true, display: (registration) => registration.Event.title },
+    { name: "createdAt", label: "Inscrit le", readOnly: true, display: (registration) => new Date(registration.createdAt).toLocaleDateString() }
+];
+
 // Page admin : un onglet par ressource (pas de React Router, juste un state)
 export default function Admin() {
     const [tab, setTab] = useState("events");
@@ -68,10 +88,15 @@ export default function Admin() {
             <button onClick={() => setTab("events")} disabled={tab === "events"}>Événements</button>
             <button onClick={() => setTab("categories")} disabled={tab === "categories"}>Catégories</button>
             <button onClick={() => setTab("places")} disabled={tab === "places"}>Lieux</button>
+            <button onClick={() => setTab("users")} disabled={tab === "users"}>Utilisateurs</button>
+            <button onClick={() => setTab("registrations")} disabled={tab === "registrations"}>Inscriptions</button>
         </nav>
 
         {tab === "events" && <AdminResource resource="events" columns={eventColumns} />}
         {tab === "categories" && <AdminResource resource="categories" columns={categoryColumns} />}
         {tab === "places" && <AdminResource resource="places" columns={placeColumns} />}
+        {/* pas d'ajout de user ici : on crée un compte avec la page d'inscription */}
+        {tab === "users" && <AdminResource resource="users" columns={userColumns} canAdd={false} />}
+        {tab === "registrations" && <AdminResource resource="registrations" columns={registrationColumns} canAdd={false} canEdit={false} />}
     </>
 }
