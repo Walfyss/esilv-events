@@ -1,0 +1,253 @@
+/* Couleurs utilisées dans toute l'application */
+:root {
+  --primary: #4a1fb8;
+  --primary-light: #ede7fb;
+  --accent: #e6007e;
+  --text: #1e1e2f;
+  --border: #e2e0ea;
+  --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+}
+
+/* Fond en dégradé léger, qui reste fixe quand on scrolle */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f1ebff, #fdeef6);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* La page prend toute la hauteur : header en haut, footer en bas, main au milieu */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Par défaut, les boutons et les champs n'utilisent pas la police de la page */
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* Header : bandeau en dégradé qui reste en haut quand on scrolle */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 12px 40px;
+  background: var(--gradient);
+  color: white;
+  box-shadow: 0 4px 20px rgba(74, 31, 184, 0.25);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+/* flex: 1 => le menu prend la place libre, ce qui pousse le nom du user tout à droite */
+header nav {
+  flex: 1;
+  margin: 0;
+}
+
+header p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Boutons du header : blancs et transparents sur le dégradé */
+header button {
+  margin-left: 10px;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: white;
+}
+
+header button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+header nav button:disabled {
+  background: white;
+  color: var(--primary);
+}
+
+/* Contenu de la page, centré avec une largeur maximum */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  box-sizing: border-box;
+  /* sur un petit écran, un tableau trop large défile au lieu de déborder */
+  overflow-x: auto;
+}
+
+/* Page de connexion / inscription : formulaire centré */
+main.auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+footer {
+  padding: 16px;
+  background: white;
+  color: #777;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+h2 {
+  color: var(--primary);
+  font-size: 1.3rem;
+}
+
+/* Boutons arrondis, qui montent un peu au survol */
+button,
+input[type="submit"] {
+  margin: 2px;
+  padding: 6px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 20px;
+  background: white;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+button:hover:not(:disabled),
+input[type="submit"]:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(74, 31, 184, 0.2);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+input[type="submit"],
+input[type="submit"]:hover {
+  border: none;
+  background: var(--gradient);
+  color: white;
+}
+
+/* Menu : le bouton désactivé est la page en cours */
+nav {
+  margin: 16px 0;
+}
+
+nav button:disabled {
+  border-color: transparent;
+  background: var(--gradient);
+  color: white;
+  cursor: default;
+}
+
+/* Champs : bordure violette quand on écrit dedans */
+input,
+select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* Animation d'apparition : l'élément monte un peu en devenant visible */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Formulaires de connexion et d'inscription : une carte blanche */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  padding: 28px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(74, 31, 184, 0.12);
+  animation: appear 0.4s ease-out;
+}
+
+form h2 {
+  margin: 0;
+}
+
+/* Tableaux (composant Table) */
+table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  border-radius: 16px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 8px 30px rgba(74, 31, 184, 0.12);
+  animation: appear 0.4s ease-out;
+}
+
+th {
+  padding: 12px;
+  background: var(--primary);
+  color: white;
+  text-align: left;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr {
+  transition: background 0.2s;
+}
+
+tbody tr:hover {
+  background: var(--primary-light);
+}
+
+td input,
+td select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Si l'utilisateur a désactivé les animations dans son système, on les coupe */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

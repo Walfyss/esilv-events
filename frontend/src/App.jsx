@@ -43,32 +43,43 @@ function App() {
 
   if (!user) {
     return <>
-      <h1>Events</h1>
-      {view === "login" && <>
-        <Login onLogin={setToken} />
-        <button onClick={() => setView("register")}>Pas de compte ? Créer un compte</button>
-      </>}
-      {view === "register" && <>
-        <Register onRegister={() => setView("login")} />
-        <button onClick={() => setView("login")}>Déjà un compte ? Se connecter</button>
-      </>}
+      <header>
+        <h1>Events</h1>
+      </header>
+      {/* className "auth" : le CSS centre le formulaire au milieu de la page */}
+      <main className="auth">
+        {view === "login" && <>
+          <Login onLogin={setToken} />
+          <button onClick={() => setView("register")}>Pas de compte ? Créer un compte</button>
+        </>}
+        {view === "register" && <>
+          <Register onRegister={() => setView("login")} />
+          <button onClick={() => setView("login")}>Déjà un compte ? Se connecter</button>
+        </>}
+      </main>
+      <footer>Projet Dev Web - ESILV</footer>
     </>
   }
 
   return <>
-    <h1>Events</h1>
-    <p>
-      Connecté : {user.firstname} {user.lastname} ({user.role})
-      <button onClick={() => setToken(null)}>Se déconnecter</button>
-    </p>
-    <nav>
-      <button onClick={() => setPage("events")} disabled={page === "events"}>Événements</button>
-      <button onClick={() => setPage("registrations")} disabled={page === "registrations"}>Mes inscriptions</button>
-      {user.role === "ADMIN" && <button onClick={() => setPage("admin")} disabled={page === "admin"}>Administration</button>}
-    </nav>
-    {page === "events" && <Events user={user} />}
-    {page === "registrations" && <MyRegistrations user={user} />}
-    {page === "admin" && user.role === "ADMIN" && <Admin />}
+    <header>
+      <h1>Events</h1>
+      <nav>
+        <button onClick={() => setPage("events")} disabled={page === "events"}>Événements</button>
+        <button onClick={() => setPage("registrations")} disabled={page === "registrations"}>Mes inscriptions</button>
+        {user.role === "ADMIN" && <button onClick={() => setPage("admin")} disabled={page === "admin"}>Administration</button>}
+      </nav>
+      <p>
+        {user.firstname} {user.lastname} ({user.role})
+        <button onClick={() => setToken(null)}>Se déconnecter</button>
+      </p>
+    </header>
+    <main>
+      {page === "events" && <Events user={user} />}
+      {page === "registrations" && <MyRegistrations user={user} />}
+      {page === "admin" && user.role === "ADMIN" && <Admin />}
+    </main>
+    <footer>Projet Dev Web - ESILV</footer>
   </>
 }
 
