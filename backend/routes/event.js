@@ -2,6 +2,7 @@ import { Router } from "express";
 import Event from "../models/event.js";
 import Category from "../models/category.js";
 import Place from "../models/place.js";
+import Registration from "../models/registration.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkAdmin from "../middlewares/check-admin.js";
 
@@ -36,6 +37,12 @@ router.get('', checkAuth, async (req, res) => {
         include: [Category, Place],
         ...othersParams
     });
+
+    // nombre d'inscrits pour afficher les places restantes
+    for (const event of events) {
+        const nbRegistrations = await Registration.count({ where: { eventId: event.id } });
+        event.setDataValue("nbRegistrations", nbRegistrations);
+    }
 
     res.json(events);
 });

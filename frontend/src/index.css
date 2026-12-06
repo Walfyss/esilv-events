@@ -244,6 +244,12 @@ td select {
   box-sizing: border-box;
 }
 
+/* bouton "Complet" grisé */
+td button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Si l'utilisateur a désactivé les animations dans son système, on les coupe */
 @media (prefers-reduced-motion: reduce) {
   * {

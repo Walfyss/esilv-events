@@ -41,6 +41,13 @@ export default function Events({ user }) {
         return registrations.find(registration => registration.eventId === eventId && registration.userId === user.id);
     }
 
+    // change le nombre d'inscrits d'un événement sans tout recharger (+1 ou -1)
+    function updateNbRegistrations(eventId, change) {
+        setEvents(oldEvents => oldEvents.map(event =>
+            event.id === eventId ? { ...event, nbRegistrations: event.nbRegistrations + change } : event
+        ));
+    }
+
     function handleRegister(eventId) {
         fetch(API_URL + "registrations", {
             method: "POST",
@@ -52,21 +59,23 @@ export default function Events({ user }) {
                 if (!response.ok) return setError("Erreur " + response.status);
                 return response.json().then(data => {
                     setRegistrations(oldRegistrations => [...oldRegistrations, data]);
+                    updateNbRegistrations(eventId, 1);
                     setError(null);
                 });
             });
     }
 
-    function handleUnregister(registrationId) {
+    function handleUnregister(registration) {
         if (!confirm("Se désinscrire de cet événement ?")) return;
 
-        fetch(API_URL + "registrations/" + registrationId, {
+        fetch(API_URL + "registrations/" + registration.id, {
             method: "DELETE",
             headers: getHeaders()
         })
             .then(response => {
                 if (!response.ok) return setError("Erreur " + response.status);
-                setRegistrations(oldRegistrations => oldRegistrations.filter(registration => registration.id !== registrationId));
+                setRegistrations(oldRegistrations => oldRegistrations.filter(oldRegistration => oldRegistration.id !== registration.id));
+                updateNbRegistrations(registration.eventId, -1);
                 setError(null);
             });
     }
@@ -77,13 +86,14 @@ export default function Events({ user }) {
         { name: "startAt", label: "Date", display: (event) => new Date(event.startAt).toLocaleString() },
         { name: "category", label: "Catégorie", display: (event) => event.Category?.name },
         { name: "place", label: "Lieu", display: (event) => event.Place && event.Place.name + " (" + event.Place.city + ")" },
-        { name: "capacity", label: "Places" },
+        { name: "capacity", label: "Places restantes", display: (event) => (event.capacity - event.nbRegistrations) + " / " + event.capacity },
         {
             name: "registration",
             label: "Inscription",
             display: (event) => {
                 const registration = findRegistration(event.id);
-                if (registration) return <button onClick={() => handleUnregister(registration.id)}>Se désinscrire</button>;
+                if (registration) return <button onClick={() => handleUnregister(registration)}>Se désinscrire</button>;
+                if (event.nbRegistrations >= event.capacity) return <button disabled>Complet</button>;
                 return <button onClick={() => handleRegister(event.id)}>S&apos;inscrire</button>;
             }
         }
