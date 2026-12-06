@@ -8,7 +8,7 @@ Le projet utilise NodeJS, Express, Sequelize et PostgreSQL pour l'API, React (Vi
 
 Équipe : Mathis ([Walfyss](https://github.com/Walfyss)), Alexandre Martin ([martincodeomberw](https://github.com/martincodeomberw)), Lucas Eon ([Lucaseon](https://github.com/Lucaseon)).
 
-Vidéo de démonstration : *lien à ajouter*
+Vidéo de démonstration : https://youtu.be/srd1mVlzDf8
 
 ## Lancer le projet
 
